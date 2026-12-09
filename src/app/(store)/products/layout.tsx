@@ -41,7 +41,7 @@ export default async function ProductsLayout({
                   All Products
                 </Link>
               </li>
-              {categories.map((cat) => (
+              {categories.slice(0, 15).map((cat) => (
                 <li key={cat}>
                   <Link
                     href={`/products?category=${encodeURIComponent(cat)}`}
@@ -60,7 +60,7 @@ export default async function ProductsLayout({
                 Subcategories
               </h3>
               <ul className="mt-2 space-y-1.5 text-sm">
-                {subCategories.map((sub) => (
+                {subCategories.slice(0, 15).map((sub) => (
                   <li key={sub}>
                     <Link
                       href={`/products?subCategory=${encodeURIComponent(sub)}`}
@@ -80,7 +80,7 @@ export default async function ProductsLayout({
                 Brands
               </h3>
               <ul className="mt-2 space-y-1.5 text-sm">
-                {brands.map((b) => (
+                {brands.slice(0, 15).map((b) => (
                   <li key={b}>
                     <Link
                       href={`/products?brand=${encodeURIComponent(b)}`}

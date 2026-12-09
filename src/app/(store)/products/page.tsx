@@ -86,30 +86,76 @@ export default async function ProductsPage({
           </div>
 
           {totalPages > 1 && (
-            <div className="mt-10 flex items-center justify-center gap-2">
-              {Array.from({ length: totalPages }).map((_, idx) => {
-                const p = idx + 1;
-                const params = new URLSearchParams();
-                if (sp.search) params.set("search", sp.search);
-                if (sp.category) params.set("category", sp.category);
-                if (sp.subCategory) params.set("subCategory", sp.subCategory);
-                if (sp.brand) params.set("brand", sp.brand);
-                if (sp.sort) params.set("sort", sp.sort);
-                params.set("page", String(p));
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+              {(() => {
+                const buildHref = (p: number) => {
+                  const params = new URLSearchParams();
+                  if (sp.search) params.set("search", sp.search);
+                  if (sp.category) params.set("category", sp.category);
+                  if (sp.subCategory) params.set("subCategory", sp.subCategory);
+                  if (sp.brand) params.set("brand", sp.brand);
+                  if (sp.minPrice) params.set("minPrice", sp.minPrice);
+                  if (sp.maxPrice) params.set("maxPrice", sp.maxPrice);
+                  if (sp.sort) params.set("sort", sp.sort);
+                  params.set("page", String(p));
+                  return `/products?${params.toString()}`;
+                };
+
+                const pagesToShow = Array.from(
+                  new Set(
+                    [
+                      1,
+                      page - 2,
+                      page - 1,
+                      page,
+                      page + 1,
+                      page + 2,
+                      totalPages,
+                    ].filter((p) => p >= 1 && p <= totalPages)
+                  )
+                ).sort((a, b) => a - b);
+
                 return (
-                  <Link
-                    key={p}
-                    href={`/products?${params.toString()}`}
-                    className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold ${
-                      p === page
-                        ? "bg-indigo-600 text-white"
-                        : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    {p}
-                  </Link>
+                  <>
+                    {page > 1 && (
+                      <Link
+                        href={buildHref(page - 1)}
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        Prev
+                      </Link>
+                    )}
+                    {pagesToShow.map((p, idx) => {
+                      const prev = pagesToShow[idx - 1];
+                      return (
+                        <span key={p} className="inline-flex items-center gap-2">
+                          {prev && p - prev > 1 && (
+                            <span className="px-1 text-slate-400">...</span>
+                          )}
+                          <Link
+                            href={buildHref(p)}
+                            className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold ${
+                              p === page
+                                ? "bg-indigo-600 text-white"
+                                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                            }`}
+                          >
+                            {p}
+                          </Link>
+                        </span>
+                      );
+                    })}
+                    {page < totalPages && (
+                      <Link
+                        href={buildHref(page + 1)}
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        Next
+                      </Link>
+                    )}
+                  </>
                 );
-              })}
+              })()}
             </div>
           )}
         </>

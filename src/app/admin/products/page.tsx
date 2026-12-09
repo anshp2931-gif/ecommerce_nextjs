@@ -122,20 +122,44 @@ export default async function AdminProductsPage({
       </div>
 
       {totalPages > 1 && (
-        <div className="flex justify-center gap-2">
-          {Array.from({ length: totalPages }).map((_, i) => (
+        <div className="flex flex-wrap justify-center gap-2">
+          {page > 1 && (
             <Link
-              key={i}
-              href={`/admin/products?page=${i + 1}`}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                page === i + 1
-                  ? "bg-indigo-600 text-white"
-                  : "border border-slate-200 bg-white text-slate-600"
-              }`}
+              href={`/admin/products?page=${page - 1}`}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600"
             >
-              {i + 1}
+              Prev
             </Link>
-          ))}
+          )}
+          {Array.from(
+            new Set(
+              [1, page - 1, page, page + 1, totalPages].filter(
+                (p) => p >= 1 && p <= totalPages
+              )
+            )
+          )
+            .sort((a, b) => a - b)
+            .map((p) => (
+              <Link
+                key={p}
+                href={`/admin/products?page=${p}`}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                  page === p
+                    ? "bg-indigo-600 text-white"
+                    : "border border-slate-200 bg-white text-slate-600"
+                }`}
+              >
+                {p}
+              </Link>
+            ))}
+          {page < totalPages && (
+            <Link
+              href={`/admin/products?page=${page + 1}`}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600"
+            >
+              Next
+            </Link>
+          )}
         </div>
       )}
     </div>
