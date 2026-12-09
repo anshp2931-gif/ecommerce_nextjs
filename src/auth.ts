@@ -2,7 +2,6 @@ import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import NextAuth, { type NextAuthOptions, getServerSession } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import GoogleProvider from "next-auth/providers/google";
 import { connectMongoDB } from "@/lib/mongodb";
 import User from "@/models/User";
 import type { UserRole } from "@/types";
@@ -74,37 +73,11 @@ export const authOptions: NextAuthOptions = {
         };
       },
     }),
-    ...(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET
-      ? [
-          GoogleProvider({
-            clientId: process.env.AUTH_GOOGLE_ID,
-            clientSecret: process.env.AUTH_GOOGLE_SECRET,
-          }),
-        ]
-      : []),
   ],
   session: {
     strategy: "jwt",
   },
   callbacks: {
-    async signIn({ user, account }) {
-      if (account?.provider === "google" && user.email) {
-        await connectMongoDB();
-        const normalizedEmail = user.email.toLowerCase().trim();
-        let dbUser = await User.findOne({ email: normalizedEmail });
-        if (!dbUser) {
-          dbUser = await User.create({
-            name: user.name || "Google User",
-            email: normalizedEmail,
-            role: "USER",
-            image: user.image ?? undefined,
-          });
-        }
-        (user as { id: string }).id = dbUser._id.toString();
-        (user as { role?: UserRole }).role = normalizeRole(dbUser.role);
-      }
-      return true;
-    },
     jwt({ token, user }) {
       if (user) {
         token.id = user.id;
